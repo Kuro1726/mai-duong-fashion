@@ -1,0 +1,6 @@
+{
+  "name": "mai-duong-fashion",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./web" },
+  "observability": { "enabled": false }
+}
