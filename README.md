@@ -1,19 +1,19 @@
-# Mai Đường Fashion - landing page
+# Mai Đường Fashion
 
-Trang giới thiệu cửa hàng gia đình, 203 Đặng Thái Thân, TP Vinh. Chạy thử: `node chay.mjs`, mở http://localhost:5190.
+Trang giới thiệu cửa hàng thời trang nam nữ Mai Đường Fashion, 203 Đặng Thái Thân, TP Vinh.
 
-- `web/`: trang và ảnh đã nén. Mẫu hai bên đầu trang ở biến `mau`, dải mẫu ở biến `kho`, cuối `web/index.html`.
-- Link thật (demo cho bố mẹ xem, lên 26/12/2026, user cho phép lần đó; lần sau vẫn hỏi): https://mai-duong-fashion.anhtupham17-work.workers.dev. Đưa lên bằng `wrangler deploy` (cấu hình `wrangler.jsonc`, chỉ thư mục `web/`). `web/_headers` đang chặn Google; mở bán thật thì bỏ dòng `noindex`.
-- Bản xem thử riêng tư: https://claude.ai/artifact/2cqWKGN2XdaWabNTPHg9ym (đang là demo cho bố mẹ user xem, ưu tiên đẹp và cuốn).
-- `anh-goc/`: 19 ảnh tải từ fanpage 26/12/2026 (link hết hạn nên giữ lại).
+**[Xem trang](https://mai-duong-fashion.anhtupham17-work.workers.dev)**
 
-Đã chốt: nút chính là nhắn Facebook/Zalo; không ghi giá; nam nữ ngang nhau; Zalo 091 235 18 68; mở cửa 7h30 đến 21h00.
+![Mẫu nữ, mặt tiền cửa hàng và mẫu nam](web/anh/gui-link.jpg)
 
-Ảnh `cua-hang-1` có em bé ở quầy nên cắt bỏ phần đó; `cua-hang-4` có mặt khách nên chưa dùng. Bài áo phao nam là từ 1/2024, cần hỏi còn hàng không.
+- Dải mẫu lướt ngang, chạm để phóng to.
+- Phối đồ đôi theo dịp: đi làm, cà phê, du xuân, dạo phố.
+- Cuộn để bước qua cửa và dạo một vòng cửa hàng.
 
-Trước khi quảng bá cho khách: thay ảnh có chữ mờ "Shop Mai Đường" bằng ảnh gốc; hỏi lại số hotline (bài đăng ghi 0914 485 495 và 0967 387 873, khác số ở mục giới thiệu).
+Một file HTML, không dùng thư viện. Chạy thử: `node chay.mjs`, mở http://localhost:5190.
 
-Mẫu tham khảo: toteme.com, hai ảnh lớn cạnh nhau, chữ rất ít, nhìn là biết có nam và nữ.
+- `web/`: trang và ảnh đã nén. Mẫu đầu trang ở biến `mau`, dải mẫu ở `kho`, phối đồ ở `dip`, cuối `web/index.html`.
+- `anh-goc/`: ảnh gốc từ fanpage của cửa hàng.
+- Đưa lên Cloudflare: `npx wrangler deploy` (cấu hình trong `wrangler.jsonc`).
 
-## Các đoạn của trang (26/12/2026)
-Đầu trang, dải mẫu (6 mẫu rồi "Xem cả"), phối đồ đôi theo dịp (biến `dip`), cuộn bước vào và dạo cửa hàng, phần hẹn gặp, chân trang. Quyền riêng tư ở `web/rieng-tu.html`; gắn thêm công cụ đo lượt xem thì phải sửa trang đó.
+Ảnh thuộc về Mai Đường Fashion. Thiết kế và phát triển bởi [Pham Anh Tu](https://github.com/Kuro1726).
