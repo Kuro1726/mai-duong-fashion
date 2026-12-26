@@ -2,7 +2,7 @@
 
 Trang giới thiệu cửa hàng thời trang nam nữ Mai Đường Fashion, 203 Đặng Thái Thân, TP Vinh.
 
-**[Xem trang](https://mai-duong-fashion.anhtupham17-work.workers.dev)**
+**[Xem trang](https://mai-duong-fashion.pages.dev)**
 
 ![Mẫu nữ, mặt tiền cửa hàng và mẫu nam](web/anh/gui-link.jpg)
 
@@ -14,6 +14,6 @@ Một file HTML, không dùng thư viện. Chạy thử: `node chay.mjs`, mở h
 
 - `web/`: trang và ảnh đã nén. Mẫu đầu trang ở biến `mau`, dải mẫu ở `kho`, loại đồ ở `loaiDo`, cuối `web/index.html`.
 - `anh-goc/`: ảnh gốc từ fanpage của cửa hàng.
-- Đẩy lên nhánh `main` là Cloudflare tự đưa lên link thật (cấu hình trong `wrangler.jsonc`).
+- Đẩy lên nhánh `main` là Cloudflare Pages tự đưa thư mục `web/` lên link thật. `chuyen-huong.js` và `wrangler.jsonc` chỉ để link cũ (workers.dev) chuyển sang link mới.
 
 Ảnh thuộc về Mai Đường Fashion. Thiết kế và phát triển bởi [Pham Anh Tu](https://github.com/Kuro1726).
