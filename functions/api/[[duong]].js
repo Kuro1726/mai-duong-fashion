@@ -118,6 +118,27 @@ const viec = {
     return r.meta.changes ? tra({ ok: 1 }) : loi('Mẫu này không còn nữa.', 404);
   },
 
+  // Nhận thứ tự mới của một nhóm mẫu. Các mẫu ngoài nhóm đứng yên chỗ cũ
+  async 'POST xep'(q, env) {
+    if (!(+q.headers.get('Content-Length') <= 200000)) return loi('Danh sách dài quá.', 413);
+    const { ids } = await q.json().catch(() => null) || {};
+    if (!Array.isArray(ids) || !ids.length || ids.length > NHIEU_NHAT || !ids.every(x => typeof x === 'string' && /^[\w-]{1,40}$/.test(x))) return loi('Thứ tự gửi lên chưa đúng.');
+    const nhom = new Set(ids);
+    const { results: cu } = await env.SO.prepare('SELECT id, tt FROM mau ORDER BY tt DESC').all();
+    if (nhom.size !== ids.length || cu.filter(m => nhom.has(m.id)).length !== ids.length) return loi('Danh sách vừa có thay đổi. Bấm Huỷ rồi sắp lại nhé.', 409);
+    let k = 0;
+    const moi = cu.map(m => nhom.has(m.id) ? ids[k++] : m.id);
+    const tt = cu.map(m => m.tt);
+    for (let i = tt.length - 2; i >= 0; i--) if (tt[i] <= tt[i + 1]) tt[i] = tt[i + 1] + 1;
+    const truoc = new Map(cu.map(m => [m.id, m.tt]));
+    const doi = moi.map((id, i) => [id, tt[i]]).filter(([id, t]) => truoc.get(id) !== t);
+    if (doi.length) {
+      await env.SO.prepare("UPDATE mau SET tt = x.t FROM (SELECT json_extract(value, '$[0]') AS id, json_extract(value, '$[1]') AS t FROM json_each(?)) AS x WHERE mau.id = x.id")
+        .bind(JSON.stringify(doi)).run();
+    }
+    return tra({ ok: 1 });
+  },
+
   // Chỉ xoá được mẫu đã ẩn, để lỡ tay một lần không mất ảnh
   async 'POST xoa'(q, env) {
     const { id } = await q.json();

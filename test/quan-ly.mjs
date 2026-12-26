@@ -63,6 +63,22 @@ la('ẩn rồi khách không thấy', !(await congKhai()).some(m => m.anh.includ
 la('xoá được', (await goi('/api/ql/xoa', { banh, than: { id } })).status === 200);
 la('sửa mẫu đã xoá báo 404', (await goi('/api/ql/sua', { banh, than: { id, ten: 'a', nhom: 'nam' } })).status === 404);
 la('không lộ gì thừa', Object.keys((await congKhai())[0]).sort().join() === 'anh,loai,nb,nhom,sac,ten');
+// Sắp xếp, xong trả lại như cũ
+{
+  const lay = async () => (await (await goi('/api/ql/mau', { m: 'GET', banh })).json()).mau.map(m => m.id);
+  const xep = ids => goi('/api/ql/xep', { banh, than: { ids } });
+  const goc = await lay();
+  la('người lạ không sắp xếp được', (await goi('/api/ql/xep', { than: { ids: goc } })).status === 401);
+  la('thứ tự kiểu lạ bị chặn', (await Promise.all([xep([]), xep('a'), xep([1]), xep(["a' OR 1=1 --"]), xep({ a: 1 })])).every(r => r.status === 400));
+  la('mã trùng hoặc không có bị chặn', (await xep([goc[0], goc[0]])).status === 409 && (await xep([goc[0], 'khong-co'])).status === 409);
+  la('chặn rồi thì thứ tự vẫn nguyên', (await lay()).join() === goc.join());
+  const it = [goc[4], goc[1], goc[7]];
+  la('sắp xếp một nhóm được', (await xep(it)).status === 200);
+  const sau = await lay();
+  la('mẫu ngoài nhóm đứng yên', sau[1] === goc[4] && sau[4] === goc[1] && sau[7] === goc[7] && goc.every((x, i) => [1, 4, 7].includes(i) || sau[i] === x));
+  await xep(goc);
+  la('trả lại thứ tự cũ', (await lay()).join() === goc.join());
+}
 // Thoát, rồi gõ sai dồn dập
 await goi('/api/ql/ra', { banh, than: {} });
 la('thoát rồi phiên cũ hết dùng', (await goi('/api/ql/mau', { m: 'GET', banh })).status === 401);
