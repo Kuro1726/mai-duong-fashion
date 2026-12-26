@@ -8,8 +8,12 @@ const MAU = [
   ['duong', 'Xanh dương', '#3b6fb5'], ['than', 'Tím than', '#232b47'], ['tim', 'Tím', '#7d5a9e'],
   ['hoatiet', 'Kẻ, hoa', 'repeating-linear-gradient(45deg,#6b4630 0 3px,#f1e8db 3px 6px)']
 ];
+const MAU_MAP = new Map(MAU.map(([ma, ten, nen]) => [ma, { ten, nen }]));
 const don = $('don'), hop = $('hop');
-let mau = [], loc = 'nb', dangSua = null, hang = [], tong = 0, ban = false;
+let mau = [], loc = 'nb', locNhom = '', tuKhoa = '';
+let dangSua = null, hang = [], lo = [], tong = 0, ban = false;
+
+const boDau = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 
 const goi = async (viec, than) => {
   let r;
@@ -34,36 +38,197 @@ const bao = c => {
   henBao = setTimeout(() => $('bao').classList.remove('hien'), 2400);
 };
 
+const taoDauTich = () => {
+  const ns = 'http://www.w3.org/2000/svg';
+  const s = document.createElementNS(ns, 'svg');
+  s.setAttribute('viewBox', '0 0 24 24');
+  s.setAttribute('fill', 'none');
+  s.setAttribute('stroke', 'currentColor');
+  s.setAttribute('stroke-width', '3');
+  s.setAttribute('stroke-linecap', 'round');
+  s.setAttribute('stroke-linejoin', 'round');
+  s.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS(ns, 'path');
+  p.setAttribute('d', 'M5 12.5l4.5 4.5L19 7.5');
+  s.append(p);
+  return s;
+};
+
 const nguon = a => a[0] === '/' ? a : '/' + a;
 const nhomLoc = { nb: m => !m.an && m.nb, hien: m => !m.an, an: m => m.an };
+
+const khopTim = m => {
+  if (locNhom && m.nhom !== locNhom) return false;
+  const q = tuKhoa.trim();
+  if (!q) return true;
+  return boDau(m.ten).includes(boDau(q));
+};
+
 const ve = () => {
+  const nbDs = mau.filter(nhomLoc.nb);
+  const nbViTri = new Map(nbDs.map((m, i) => [m, i]));
   const dem = l => mau.filter(nhomLoc[l]).length;
   const ten = { nb: 'Nổi bật', hien: 'Đang hiện', an: 'Đã ẩn' };
+
   [...$('loc').children].forEach(b => {
-    b.textContent = `${ten[b.dataset.l]} ${dem(b.dataset.l)}`;
-    b.setAttribute('aria-pressed', b.dataset.l === loc);
+    const l = b.dataset.l;
+    const t = document.createElement('span');
+    t.textContent = ten[l];
+    const s = document.createElement('span');
+    s.className = 'tl-so';
+    s.textContent = String(dem(l));
+    b.replaceChildren(t, document.createTextNode(' '), s);
+    b.setAttribute('aria-pressed', String(l === loc));
   });
-  const ds = mau.filter(nhomLoc[loc]);
-  $('goi').textContent = ds.length ? {
-    nb: 'Trang chỉ bày 5 mẫu đứng đầu ở đây. Chạm vào ảnh để sửa.',
-    hien: 'Chạm vào ảnh để sửa tên, đưa lên đầu hoặc ẩn đi.',
-    an: 'Khách không thấy những mẫu này.'
-  }[loc] : { nb: 'Chưa có mẫu nổi bật.', hien: 'Chưa có mẫu nào.', an: 'Chưa ẩn mẫu nào.' }[loc];
+
+  const dsMuc = mau.filter(nhomLoc[loc]);
+  const demNhom = {
+    '': dsMuc.length,
+    nu: dsMuc.filter(m => m.nhom === 'nu').length,
+    nam: dsMuc.filter(m => m.nhom === 'nam').length
+  };
+  const tenNhom = { '': 'Tất cả', nu: 'Đồ nữ', nam: 'Đồ nam' };
+  [...$('locnhom').children].forEach(b => {
+    const n = b.dataset.n;
+    b.textContent = `${tenNhom[n]} ${demNhom[n]}`;
+    b.setAttribute('aria-pressed', String(n === locNhom));
+  });
+  $('xoatim').hidden = !tuKhoa;
+
+  const ds = dsMuc.filter(khopTim);
+  const dangLocPhu = !!(dsMuc.length && (locNhom || tuKhoa.trim()));
+  $('thanhtim').hidden = !dsMuc.length;
+  $('goi').hidden = !ds.length;
+  const ngoaiTop = Math.max(0, nbDs.length - 5);
+
+  if (ds.length) {
+    if (loc === 'nb') {
+      $('goi').textContent = ngoaiTop
+        ? `Trang chính chỉ bày 5 mẫu đầu. Có ${ngoaiTop} mẫu nằm ngoài, chạm ảnh để sửa hoặc đưa lên đầu.`
+        : 'Trang chính chỉ bày 5 mẫu đứng đầu ở đây. Chạm vào ảnh để sửa.';
+    } else if (loc === 'hien') {
+      $('goi').textContent = dangLocPhu
+        ? `Đang hiện ${ds.length} / ${dsMuc.length} mẫu. Chạm vào ảnh để sửa.`
+        : 'Chạm vào ảnh để sửa tên, đưa lên đầu hoặc ẩn đi.';
+    } else {
+      $('goi').textContent = dangLocPhu
+        ? `Đang hiện ${ds.length} / ${dsMuc.length} mẫu đã ẩn. Chạm vào ảnh để hiện lại hoặc xoá.`
+        : 'Khách không thấy những mẫu này. Chạm vào ảnh để hiện lại hoặc xoá hẳn.';
+    }
+  }
+
   $('luoi').replaceChildren(...ds.map(m => {
     const b = document.createElement('button');
-    b.className = m.an ? 'an' : '';
-    b.innerHTML = '<span class="anh"><img alt="" loading="lazy"></span><span class="ten"></span><small></small>';
-    b.querySelector('img').src = nguon(m.anh);
-    b.querySelector('.ten').textContent = m.ten;
-    b.querySelector('small').textContent = m.nhom === 'nu' ? 'Đồ nữ' : 'Đồ nam';
-    if (m.nb && loc !== 'nb') b.querySelector('.anh').insertAdjacentHTML('beforeend', '<span class="dau">Nổi bật</span>');
+    b.type = 'button';
+    const vtNb = loc === 'nb' ? nbViTri.get(m) : -1;
+    const laNgoai = loc === 'nb' && vtNb >= 5;
+    if (m.an) b.className = 'an';
+    else if (laNgoai) b.className = 'ngoai-top';
+
+    const anh = document.createElement('span');
+    anh.className = 'anh';
+    const img = document.createElement('img');
+    img.alt = '';
+    img.loading = 'lazy';
+    img.src = nguon(m.anh);
+    anh.append(img);
+
+    if (loc === 'nb') {
+      const dau = document.createElement('span');
+      dau.className = laNgoai ? 'dau ngoai' : 'dau top5';
+      dau.textContent = laNgoai ? 'Ngoài 5 mẫu' : `${vtNb + 1} / 5`;
+      anh.append(dau);
+    } else if (m.nb && loc === 'hien') {
+      const dau = document.createElement('span');
+      dau.className = 'dau';
+      dau.textContent = 'Nổi bật';
+      anh.append(dau);
+    } else if (m.an) {
+      const dau = document.createElement('span');
+      dau.className = 'dau an-nhan';
+      dau.textContent = 'Đã ẩn';
+      anh.append(dau);
+    }
+
+    const thongTin = document.createElement('span');
+    thongTin.className = 'thong-tin';
+
+    const tenEl = document.createElement('span');
+    tenEl.className = 'ten';
+    tenEl.textContent = m.ten;
+
+    const chan = document.createElement('span');
+    chan.className = 'chan-the';
+
+    const nhomEl = document.createElement('small');
+    nhomEl.textContent = m.nhom === 'nu' ? 'Đồ nữ' : 'Đồ nam';
+    chan.append(nhomEl);
+
+    const dsMau = (m.sac || '').split(' ').map(ma => MAU_MAP.get(ma)).filter(Boolean);
+    if (dsMau.length) {
+      const cham = document.createElement('span');
+      cham.className = 'cham-mau';
+      cham.setAttribute('aria-label', 'Màu: ' + dsMau.map(x => x.ten).join(', '));
+      dsMau.slice(0, 4).forEach(x => {
+        const i = document.createElement('i');
+        i.style.background = x.nen;
+        i.title = x.ten;
+        cham.append(i);
+      });
+      if (dsMau.length > 4) {
+        const them = document.createElement('em');
+        them.textContent = '+' + (dsMau.length - 4);
+        cham.append(them);
+      }
+      chan.append(cham);
+    }
+
+    thongTin.append(tenEl, chan);
+    b.append(anh, thongTin);
     b.onclick = () => moSua(m);
     return b;
   }));
+
+  const trongDs = $('trong-ds');
+  const trongNut = $('trong-nut');
+  if (!ds.length) {
+    trongDs.hidden = false;
+    if (dangLocPhu) {
+      $('trong-ten').textContent = 'Không thấy mẫu nào khớp';
+      $('trong-chu').textContent = 'Thử xoá chữ tìm kiếm hoặc chọn lại Tất cả để xem đủ các mẫu.';
+      trongNut.textContent = 'Xem tất cả';
+      trongNut.hidden = false;
+      trongNut.onclick = () => { locNhom = ''; tuKhoa = ''; $('tim').value = ''; ve(); };
+    } else if (loc === 'an') {
+      $('trong-ten').textContent = 'Chưa ẩn mẫu nào';
+      $('trong-chu').textContent = 'Món nào hết hàng thì mở ảnh ở mục Đang hiện rồi bấm Ẩn khỏi trang, mẫu sẽ cất gọn vào đây.';
+      trongNut.textContent = 'Xem mẫu đang hiện';
+      trongNut.hidden = false;
+      trongNut.onclick = () => { loc = 'hien'; ve(); };
+    } else if (loc === 'nb') {
+      $('trong-ten').textContent = 'Chưa có mẫu nổi bật';
+      $('trong-chu').textContent = 'Trang chính bày 5 mẫu đầu ở mục này. Mở một mẫu đang hiện để bật Nổi bật, hoặc thêm ảnh mới.';
+      trongNut.textContent = 'Xem mẫu đang hiện';
+      trongNut.hidden = false;
+      trongNut.onclick = () => { loc = 'hien'; ve(); };
+    } else {
+      $('trong-ten').textContent = 'Chưa có mẫu nào';
+      $('trong-chu').textContent = 'Bấm nút Thêm ảnh mới bên dưới để chụp và đăng mẫu đầu tiên lên trang.';
+      trongNut.hidden = true;
+      trongNut.onclick = null;
+    }
+  } else {
+    trongDs.hidden = true;
+  }
 };
+
 $('loc').onclick = e => { const b = e.target.closest('button'); if (b) { loc = b.dataset.l; ve(); } };
+$('locnhom').onclick = e => { const b = e.target.closest('button'); if (b) { locNhom = b.dataset.n; ve(); } };
+$('tim').addEventListener('input', e => { tuKhoa = e.target.value; ve(); });
+$('xoatim').onclick = () => { tuKhoa = ''; $('tim').value = ''; ve(); $('tim').focus(); };
 
 const cua = (ten, chu, thu) => {
+  $('dang-tai').hidden = true;
   $('trong').hidden = true; $('cua').hidden = false; $('vao').hidden = true;
   $('cuaten').textContent = ten; $('cuachu').textContent = chu; $('thulai').hidden = !thu;
 };
@@ -71,21 +236,54 @@ const hetPhien = () => { if (hop.open) hop.close(); cua('Đăng nhập', ''); $(
 const tai = async () => {
   try {
     mau = (await goi('mau')).mau;
+    $('dang-tai').hidden = true;
     $('cua').hidden = true; $('trong').hidden = false;
     ve();
   } catch (e) { e.ma === 401 ? hetPhien() : cua('Chưa mở được', e.message, true); }
 };
-$('thulai').onclick = tai;
+$('thulai').onclick = () => { $('cua').hidden = true; $('dang-tai').hidden = false; tai(); };
 
 // ---- Khung thêm và sửa
-$('loai').innerHTML = LOAI.map(([m, t]) => `<label><input type="checkbox" name="loai" value="${m}"><span>${t}</span></label>`).join('');
-$('sac').innerHTML = MAU.map(([m, t, c]) => `<label><input type="checkbox" name="sac" value="${m}"><span><i style="background:${c}"></i>${t}</span></label>`).join('');
+LOAI.forEach(([ma, ten]) => {
+  const l = document.createElement('label');
+  const inp = document.createElement('input');
+  inp.type = 'checkbox'; inp.name = 'loai'; inp.value = ma;
+  const sp = document.createElement('span');
+  sp.textContent = ten;
+  l.append(inp, sp);
+  $('loai').append(l);
+});
+MAU.forEach(([ma, ten, nen]) => {
+  const l = document.createElement('label');
+  const inp = document.createElement('input');
+  inp.type = 'checkbox'; inp.name = 'sac'; inp.value = ma;
+  const sp = document.createElement('span');
+  const i = document.createElement('i');
+  i.style.background = nen;
+  sp.append(i, document.createTextNode(ten));
+  l.append(inp, sp);
+  $('sac').append(l);
+});
+
+const capNhatSacChon = () => {
+  const daChon = [...don.sac].filter(x => x.checked).map(x => MAU_MAP.get(x.value)?.ten).filter(Boolean);
+  const el = $('sacchon');
+  if (daChon.length) {
+    el.textContent = `· ${daChon.join(', ')}`;
+    el.className = 'co-mau';
+  } else {
+    el.textContent = '(món có mấy màu thì chọn cả)';
+    el.className = '';
+  }
+};
+
 const dien = m => {
   don.ten.value = m.ten || '';
   [...don.nhom].forEach(x => { x.checked = x.value === m.nhom; });
   [...don.loai].forEach(x => { x.checked = (m.loai || '').split(' ').includes(x.value); });
   [...don.sac].forEach(x => { x.checked = (m.sac || '').split(' ').includes(x.value); });
   don.nb.checked = !!m.nb;
+  capNhatSacChon();
   $('sai').textContent = '';
 };
 const doc = () => ({
@@ -95,10 +293,71 @@ const doc = () => ({
   sac: [...don.sac].filter(x => x.checked).map(x => x.value).join(' '),
   nb: don.nb.checked
 });
-const moHop = () => { if (!hop.open) hop.showModal(); hop.scrollTop = 0; };
+const moHop = () => {
+  if (!hop.open) hop.showModal();
+  hop.scrollTop = 0;
+  $('than-hop').scrollTop = 0;
+  $('cot-dien').scrollTop = 0;
+};
+
+const donLo = () => {
+  lo.forEach(x => URL.revokeObjectURL(x.url));
+  lo = [];
+  hang = [];
+  tong = 0;
+  $('hanganh').hidden = true;
+  $('tientrinh').hidden = true;
+  $('daianh').replaceChildren();
+};
+
+const veHangAnh = () => {
+  if (tong <= 1 || !lo.length) {
+    $('hanganh').hidden = true;
+    $('tientrinh').hidden = true;
+    return;
+  }
+  const daXong = tong - hang.length;
+  $('hanganh').hidden = false;
+  $('tientrinh').hidden = false;
+  $('tientrinh').textContent = daXong
+    ? `Đã xong ${daXong} · Còn ${hang.length} ảnh`
+    : `Còn ${hang.length} ảnh cần điền`;
+  $('thanhtien').style.width = `${Math.round((daXong / tong) * 100)}%`;
+
+  let oDang = null;
+  $('daianh').replaceChildren(...lo.map((item, idx) => {
+    const o = document.createElement('div');
+    const trang = item.xong ? 'xong' : (idx === daXong ? 'dang' : 'cho');
+    o.className = 'o-anh ' + trang;
+    o.setAttribute('aria-label', `Ảnh ${idx + 1}: ${trang === 'xong' ? 'đã xong' : trang === 'dang' ? 'đang điền' : 'chờ đăng'}`);
+
+    const img = document.createElement('img');
+    img.src = item.url;
+    img.alt = '';
+
+    const dau = document.createElement('span');
+    dau.className = 'dau-o';
+    if (trang === 'xong') {
+      dau.append(taoDauTich());
+    } else if (trang === 'dang') {
+      const so = document.createElement('span');
+      so.textContent = String(idx + 1);
+      dau.append(so);
+      oDang = o;
+    } else {
+      dau.textContent = String(idx + 1);
+    }
+
+    o.append(img, dau);
+    return o;
+  }));
+  if (oDang) oDang.scrollIntoView({ inline: 'center', block: 'nearest' });
+};
+
 let henXoa;
 const moSua = m => {
-  dangSua = m; hang = [];
+  donLo();
+  dangSua = m;
   don.className = 'sua';
   $('hopten').textContent = 'Sửa mẫu';
   $('xem').src = nguon(m.anh);
@@ -117,7 +376,7 @@ const thuNho = async tep => {
   let a;
   try { a = await createImageBitmap(tep, { imageOrientation: 'from-image' }); }
   catch { throw new Error('Máy không đọc được ảnh này, chọn ảnh khác giúp mình.'); }
-  const ve = async (canh, chat) => {
+  const veAnh = async (canh, chat) => {
     const t = Math.min(1, canh / Math.max(a.width, a.height));
     const c = document.createElement('canvas');
     c.width = Math.round(a.width * t); c.height = Math.round(a.height * t);
@@ -130,29 +389,37 @@ const thuNho = async tep => {
     if (!b || b.type !== 'image/webp') b = await xuat('image/jpeg'); // iPhone không xuất được webp
     return b;
   };
-  let b = await ve(1440, .84);
-  if (b.size > 900000) b = await ve(1200, .72);
+  let b = await veAnh(1440, .84);
+  if (b.size > 900000) b = await veAnh(1200, .72);
   a.close();
   return b;
 };
 
 const anhKe = async () => {
-  const tep = hang[0];
-  const nho = don.dataset.url; if (nho) URL.revokeObjectURL(nho);
-  $('hopten').textContent = tong > 1 ? `Ảnh ${tong - hang.length + 1} / ${tong}` : 'Thêm ảnh mới';
+  const daXong = tong - hang.length;
+  const item = lo[daXong];
+  if (!item) return;
+  $('hopten').textContent = tong > 1 ? `Ảnh ${daXong + 1} / ${tong}` : 'Thêm ảnh mới';
   $('luu').textContent = hang.length > 1 ? 'Đăng, sang ảnh kế' : 'Đăng lên trang';
   $('phu').hidden = true;
   don.className = '';
   const cu = doc();
-  dien({ nhom: tong - hang.length ? cu.nhom : '', nb: tong - hang.length ? cu.nb : loc === 'nb' });
-  don.dataset.url = $('xem').src = URL.createObjectURL(tep);
+  dien({ nhom: daXong ? cu.nhom : '', nb: daXong ? cu.nb : loc === 'nb' });
+  $('xem').src = item.url;
+  veHangAnh();
   moHop();
 };
-don.addEventListener('input', () => { $('sai').textContent = ''; });
+
+don.addEventListener('input', () => { $('sai').textContent = ''; capNhatSacChon(); });
+don.addEventListener('change', () => { $('sai').textContent = ''; capNhatSacChon(); });
 $('them').onclick = () => $('tep').click();
 $('tep').onchange = () => {
-  hang = [...$('tep').files]; tong = hang.length; $('tep').value = '';
-  if (!tong) return;
+  const tepChon = [...$('tep').files]; $('tep').value = '';
+  if (!tepChon.length) return;
+  donLo();
+  hang = tepChon;
+  tong = hang.length;
+  lo = hang.map(tep => ({ tep, url: URL.createObjectURL(tep), xong: false }));
   dangSua = null;
   anhKe();
 };
@@ -183,9 +450,13 @@ don.onsubmit = e => {
     f.set('ten', d.ten); f.set('nhom', d.nhom); f.set('loai', d.loai); f.set('sac', d.sac); f.set('nb', d.nb ? '1' : '0');
     f.set('anh', await thuNho(hang[0]), 'anh');
     await goi('them', f);
+    const daXong = tong - hang.length;
+    if (lo[daXong]) lo[daXong].xong = true;
     hang.shift();
     loc = d.nb ? 'nb' : 'hien';
-    if (!hang.length) { hop.close(); bao(tong > 1 ? `Đã đăng ${tong} ảnh` : 'Đã đăng lên trang'); }
+    locNhom = ''; tuKhoa = ''; $('tim').value = '';
+    const tongVuaDang = tong;
+    if (!hang.length) { hop.close(); bao(tongVuaDang > 1 ? `Đã đăng ${tongVuaDang} ảnh` : 'Đã đăng lên trang'); }
     await tai();
     if (hang.length) setTimeout(anhKe);
   });
@@ -208,6 +479,7 @@ $('xoa').onclick = () => {
 $('ra').onclick = async () => { try { await goi('ra', {}); } catch {} hetPhien(); };
 $('dong').onclick = () => { if (!ban) hop.close(); };
 hop.addEventListener('cancel', e => { if (ban) e.preventDefault(); });
+hop.addEventListener('close', () => { clearTimeout(henXoa); donLo(); });
 
 const fv = $('vao');
 $('hienmk').onchange = e => { fv.mk.type = e.target.checked ? 'text' : 'password'; };
