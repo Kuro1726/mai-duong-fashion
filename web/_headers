@@ -5,3 +5,8 @@
   Strict-Transport-Security: max-age=31536000
   X-Frame-Options: DENY
   Content-Security-Policy: frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'
+
+/quan-ly/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob:; connect-src 'self'
+  Referrer-Policy: no-referrer
+  Cache-Control: no-cache

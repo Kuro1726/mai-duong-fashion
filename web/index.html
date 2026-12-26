@@ -1114,6 +1114,18 @@ body.khoa{overflow:hidden}
 }
 
 
+@media(max-width:400px){
+  #to .hoi .nut{padding:8px 6px;font-size:14px;gap:6px}
+  #to .hoi .nut svg{width:17px;height:17px}
+}
+/* ===== CHẤM MÀU ===== */
+.cham-sac{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.cham-sac i,.hop-sac i{width:15px;height:15px;border-radius:50%;border:1px solid rgba(48,37,30,.28);flex:none}
+.hop-sac{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;color:var(--kem)}
+.hop-sac:empty{display:none}
+.hop-sac span{display:inline-flex;align-items:center;gap:7px}
+.hop-sac i{border-color:rgba(255,255,255,.6)}
+
 /* ===== TÔNG KEM NÂU: menu sáng, các mục nối nhau ===== */
 .tren,.tren.da-cuon{background:var(--kem-nhat);color:var(--do)}
 .tren{box-shadow:0 1px rgba(69,41,1,.08)}
@@ -1416,6 +1428,7 @@ h2{letter-spacing:-.02em}
         <p class="hop-dem" id="todem"></p>
       </div>
       <h2 id="toten"></h2>
+      <p class="hop-sac" id="tosac" aria-label="Màu"></p>
       <p class="hop-goi-y">Chụp lại hoặc gửi tên mẫu để hỏi giá, size và màu.</p>
       <div class="hop-dai" id="todai" role="group" aria-label="Chọn nhanh mẫu khác"></div>
       <div class="hoi">
@@ -1442,6 +1455,10 @@ const $ = i => document.getElementById(i);
 const nhe = matchMedia('(prefers-reduced-motion:reduce)').matches;
 if (!nhe) document.documentElement.classList.add('co-hd');
 
+// Ảnh có sẵn ghi tên file trong thư mục anh, ảnh anh chị đăng ghi cả đường dẫn
+const nguon = f => f.includes('/') ? f : `anh/${f}.webp`;
+
+// Danh sách thật nằm ở trang quản lý (/quan-ly). Hai danh sách dưới đây chỉ là bản dự phòng khi không lấy được.
 // MẪU NỔI BẬT: thêm, bớt, đổi thứ tự ở đây. [tên file trong thư mục anh, tên món, 'nu' hoặc 'nam']
 const noiBat = [
   ['nu-7', 'Áo len kẻ ngang', 'nu'],
@@ -1475,6 +1492,17 @@ const kho = [
   ['len-3', 'Áo nỉ cổ tròn đen', 'nam', 'len']
 ];
 
+// Màu của món: [mã, tên, màu]. Mã phải khớp với trang quản lý
+const MAU = [
+  ['den', 'Đen', '#1d1b1c'], ['trang', 'Trắng', '#ffffff'], ['ghi', 'Ghi', '#8d8f92'], ['be', 'Be', '#dcc7a6'],
+  ['nau', 'Nâu', '#6b4630'], ['do', 'Đỏ', '#c3222b'], ['ruou', 'Đỏ rượu', '#5e1a2b'], ['hong', 'Hồng', '#eeb0b9'],
+  ['cam', 'Cam', '#e07b39'], ['vang', 'Vàng', '#e9bf45'], ['reu', 'Xanh rêu', '#4d5a3a'], ['la', 'Xanh lá', '#3f8f5b'],
+  ['duong', 'Xanh dương', '#3b6fb5'], ['than', 'Tím than', '#232b47'], ['tim', 'Tím', '#7d5a9e'],
+  ['hoatiet', 'Kẻ, hoa', 'repeating-linear-gradient(45deg,#6b4630 0 3px,#f1e8db 3px 6px)']
+];
+const docSac = c => MAU.filter(m => (c || '').split(' ').includes(m[0]));
+const chamSac = c => docSac(c).map(([, t, m]) => `<i style="background:${m}" title="${t}"></i>`).join('');
+
 // Loại đồ: [mã, tên, ảnh tròn nữ, ảnh tròn nam]. Thêm loại mới: thêm một dòng ở đây rồi ghi mã vào mẫu trong kho.
 // Loại nào chưa có mẫu nữ (hoặc nam) thì tự ẩn khi khách chọn Đồ nữ (hoặc Đồ nam)
 const loaiDo = [
@@ -1482,6 +1510,7 @@ const loaiDo = [
   ['len', 'Áo len, nỉ', 'nu-3', 'len-2'],
   ['somi', 'Sơ mi, áo kiểu', 'nu-8', 'somi-3'],
   ['polo', 'Polo', '', 'polo-2'],
+  ['quan', 'Quần', '', ''],
   ['vay', 'Chân váy', 'nu-5', '']
 ];
 
@@ -1637,16 +1666,16 @@ const ve = (l, giu, huong = 0, tu = 0) => {
     : (l === 'nu' ? 'đồ nữ' : l === 'nam' ? 'đồ nam' : 'mẫu khác');
   const tenTatCa = l === 'nu' ? 'đồ nữ' : l === 'nam' ? 'đồ nam' : 'các mẫu';
 
-  const theMau = ds.map(([f, t, g], i) => `
+  const theMau = ds.map(([f, t, g, , , c], i) => `
     <button type="button" class="the${i < tu ? ' khong-hd' : ''}" data-i="${i}" style="--tre:${Math.min(Math.max(0, i - tu), 6) * 0.042}s">
       <span class="khung-anh">
-        <img src="anh/${f}.webp" alt="" loading="lazy">
+        <img src="${nguon(f)}" alt="" loading="lazy">
         <span class="kinh" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/></svg>
         </span>
       </span>
       <span class="thong-tin">
-        <b>${t}</b>
+        <b>${t}${docSac(c).length ? `<span class="cham-sac" role="img" aria-label="Màu: ${docSac(c).map(m => m[1]).join(', ')}">${chamSac(c)}</span>` : ''}</b>
         <span class="nhom">${g === 'nu' ? 'Nữ' : 'Nam'}</span>
       </span>
     </button>
@@ -1712,8 +1741,10 @@ const veLoai = () => {
   hopLoai.innerHTML =
     '<span class="loai-vach" aria-hidden="true"></span>' +
     [tatCa, ...co].map(([m, t, nu, nam], i) => {
-      const f = loc === 'nam' ? nam : loc === 'nu' ? nu : i % 2 ? nam || nu : nu || nam;
-      return `<button type="button" data-m="${m}" aria-pressed="${m === loai}"><i><img src="anh/${f}.webp" alt="" class="tron-${f}"></i><span>${t}</span></button>`;
+      let f = loc === 'nam' ? nam : loc === 'nu' ? nu : i % 2 ? nam || nu : nu || nam;
+      // ảnh tròn chọn sẵn đã bị ẩn hoặc chưa có thì lấy mẫu đầu tiên của loại đó
+      if (!kho.some(k => k[0] === f)) f = (kho.find(k => (!loc || k[2] === loc) && (!m || k[3].split(' ').includes(m))) || [f || 'logo'])[0];
+      return `<button type="button" data-m="${m}" aria-pressed="${m === loai}"><i><img src="${nguon(f)}" alt="" class="tron-${f}"></i><span>${t}</span></button>`;
     }).join('') +
     `<a href="https://m.me/100054460929604" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v13H11l-5 4v-4H4Z"/></svg></i><span>Hỏi loại khác</span></a>`;
   const dangChon = hopLoai.querySelector('[aria-pressed=true]');
@@ -1809,7 +1840,7 @@ const veDaiTo = () => {
   toDai.hidden = false;
   toDai.innerHTML = ds.map(([f, t], i) => `
     <button type="button" data-ti="${i}" aria-label="Xem ${t}" aria-current="${i === vt}">
-      <img src="anh/${f}.webp" alt="" loading="lazy">
+      <img src="${nguon(f)}" alt="" loading="lazy">
     </button>
   `).join('');
 };
@@ -1817,8 +1848,9 @@ const veDaiTo = () => {
 const moTo = (i, huong = 0) => {
   if (!ds.length) return;
   vt = ((i % ds.length) + ds.length) % ds.length;
-  const [f, t, g, tags] = ds[vt];
-  toAnh.src = `anh/${f}.webp`;
+  const [f, t, g, tags, , sac] = ds[vt];
+  $('tosac').innerHTML = docSac(sac).map(([, t, m]) => `<span><i style="background:${m}"></i>${t}</span>`).join('');
+  toAnh.src = nguon(f);
   toAnh.alt = t;
   $('toten').textContent = t;
   $('todem').textContent = `${String(vt + 1).padStart(2, '0')} / ${String(ds.length).padStart(2, '0')}`;
@@ -1965,11 +1997,7 @@ document.querySelectorAll('[data-xem]').forEach(a => {
 
 // 3. Mẫu nổi bật: máy tính thì thẻ đang chỉ nở rộng, điện thoại thì vuốt ngang, thẻ ở giữa lớn lên
 const nb = $('nb');
-nb.innerHTML = noiBat.map(([f, t]) => `<button type="button" aria-label="Xem ảnh lớn: ${t}">
-  <span class="nb-khung"><img src="anh/${f}.webp" alt="" loading="lazy" draggable="false"></span>
-  <span class="nb-ten"><span>${t}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6"/><path d="M8 6h10v10"/></svg></span>
-</button>`).join('');
-const theNb = [...nb.children];
+let theNb = [];
 const rongNb = matchMedia('(min-width:900px)');
 let nbGiu = false;
 let nbThay = false;
@@ -1977,6 +2005,7 @@ const chonNb = b => theNb.forEach(x => x.classList.toggle('mo-rong', x === b));
 const doNb = () => {
   if (rongNb.matches) return;
   const giua = nb.getBoundingClientRect().left + nb.clientWidth / 2;
+  if (!theNb.length) return;
   let gan = theNb[0], it = Infinity;
   theNb.forEach(b => {
     const o = b.getBoundingClientRect(), d = Math.abs(o.left + o.width / 2 - giua);
@@ -1984,7 +2013,13 @@ const doNb = () => {
   });
   chonNb(gan);
 };
-chonNb(theNb[0]);
+const veNb = () => {
+nb.innerHTML = noiBat.map(([f, t]) => `<button type="button" aria-label="Xem ảnh lớn: ${t}">
+  <span class="nb-khung"><img src="${nguon(f)}" alt="" loading="lazy" draggable="false"></span>
+  <span class="nb-ten"><span>${t.split(',')[0]}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6"/><path d="M8 6h10v10"/></svg></span>
+</button>`).join('');
+theNb = [...nb.children];
+if (theNb[0]) chonNb(theNb[0]);
 theNb.forEach((b, i) => {
   b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { nbGiu = true; chonNb(b); } });
   b.addEventListener('focus', () => { if (rongNb.matches) chonNb(b); });
@@ -1995,6 +2030,8 @@ theNb.forEach((b, i) => {
     moAnh(b, i);
   });
 });
+};
+veNb();
 nb.addEventListener('pointerleave', () => { nbGiu = false; });
 nb.addEventListener('scroll', doNb, { passive: true });
 addEventListener('resize', doNb);
@@ -2002,8 +2039,25 @@ if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { nbThay
 if (!nhe) setInterval(() => {
   if (!rongNb.matches || !nbThay || nbGiu || to.open || document.hidden) return;
   const hien = theNb.filter(b => b.offsetWidth);
+  if (!hien.length) return;
   chonNb(hien[(hien.findIndex(b => b.classList.contains('mo-rong')) + 1) % hien.length]);
 }, 2800);
+
+// Lấy mẫu anh chị đã đăng. Không lấy được thì trang vẫn chạy với danh sách dự phòng
+const nhanMau = ds2 => {
+  const moi = ds2.map(m => [m.anh.replace(/^anh\/([\w-]+)\.webp$/, '$1'), m.ten.replace(/[<>"&]/g, ''), m.nhom, m.loai, m.nb, m.sac]);
+  if (!moi.length) return;
+  // khách đang xem ảnh lớn thì đợi đóng lại mới thay, khỏi nhảy ảnh
+  if (to.open) return to.addEventListener('close', () => nhanMau(ds2), { once: true });
+  const noi = moi.filter(m => m[4]);
+  const thuong = moi.filter(m => !m[4]);
+  noiBat.splice(0, noiBat.length, ...[...noi, ...(noi.length < 4 ? thuong.slice(0, 4 - noi.length) : [])].slice(0, 5));
+  kho.splice(0, kho.length, ...thuong, ...noi);
+  veLoai();
+  ve(loc, true);
+  veNb();
+};
+fetch('/api/mau').then(r => r.ok ? r.json() : null).then(d => { if (d && Array.isArray(d.mau)) nhanMau(d.mau); }).catch(() => {});
 
 // 4. Giờ mở cửa theo giờ Việt Nam
 const capNhatGio = () => {

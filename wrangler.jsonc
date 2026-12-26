@@ -1,0 +1,10 @@
+{
+  // Cloudflare đọc file này mỗi lần đẩy lên GitHub
+  "name": "mai-duong-fashion",
+  "pages_build_output_dir": "web",
+  "compatibility_date": "2026-12-01",
+  // Danh sách mẫu và người được đăng ảnh
+  "d1_databases": [{ "binding": "SO", "database_name": "mai-duong", "database_id": "5744840c-8713-4e49-b2eb-bf7b1cea43a8" }],
+  // Ảnh do anh chị đăng
+  "kv_namespaces": [{ "binding": "ANH", "id": "e5bcff922af54d1c80e1cbcbd455c9e7" }]
+}

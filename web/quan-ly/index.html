@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#fcfaf6">
+<title>Đăng ảnh · Mai Đường Fashion</title>
+<link rel="icon" href="/anh/logo.webp">
+<link rel="apple-touch-icon" href="/anh/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;1,500&display=swap">
+<style>
+:root{--muc:#2a201a;--mo:#625448;--nau:#30251e;--nhan:#8b5e34;--nen:#fcfaf6;--kem:#f1e8db;--vien:#dccfbd;--nhip:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{background:var(--nen);color:var(--muc);font:400 16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;padding-bottom:calc(104px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--nhan);outline-offset:2px}
+h1,h2{font:500 26px/1.25 "Playfair Display",Georgia,serif;letter-spacing:-.01em}
+.khung{max-width:1080px;margin:auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:var(--nen);border-bottom:1px solid var(--vien)}
+header .khung{display:flex;align-items:center;gap:12px;height:60px}
+header img{width:36px;height:36px;border-radius:50%}
+header b{font:500 19px/1 "Playfair Display",Georgia,serif;flex:1}
+header a{display:inline-flex;align-items:center;min-height:44px;color:var(--nhan);font-weight:500;text-decoration:none}
+
+.the-loc{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:18px 0 8px;padding:4px;border-radius:14px;background:var(--kem)}
+.the-loc button{min-height:46px;border:0;border-radius:11px;background:none;font-weight:500;font-size:15px;padding:0 4px;white-space:nowrap}
+.the-loc [aria-pressed=true]{background:var(--nen);box-shadow:0 2px 8px rgba(48,37,30,.14)}
+.goi{color:var(--mo);font-size:15px;margin:10px 2px 16px}
+.luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:18px 12px;align-items:start}
+.luoi button{border:0;padding:0;background:none;text-align:left}
+.luoi .anh{display:block;position:relative;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:var(--kem)}
+.luoi img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.luoi .dau{position:absolute;left:8px;top:8px;padding:3px 10px;border-radius:99px;background:var(--nau);color:#fff;font-size:14px}
+.luoi .ten{display:block;margin-top:8px;font-weight:500;font-size:15px;line-height:1.35}
+.luoi small{font-size:14px;color:var(--mo)}
+.an img{opacity:.55}
+
+.ra{display:block;margin:34px auto 0;min-height:44px;padding:0 16px;border:0;background:none;color:var(--mo);font-size:15px;text-decoration:underline;text-underline-offset:4px}
+.them{position:fixed;z-index:6;left:0;right:0;bottom:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--nen) 26%)}
+.nut{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:10px 20px;border:1.5px solid var(--vien);border-radius:16px;background:var(--nen);font-weight:600;font-size:17px;transition:background-color .2s,transform .15s}
+.nut:active{transform:scale(.98)}
+.nut.chinh{background:var(--nau);border-color:var(--nau);color:#fff}
+.nut.chinh:hover{background:#4d3b2d}
+.nut:disabled{opacity:.55;cursor:default}
+.nut.do{color:#a3271d;border-color:#dcb3ae}
+.them .nut{max-width:520px;margin:auto;box-shadow:0 10px 26px rgba(48,37,30,.26)}
+.nut svg{width:22px;height:22px}
+
+dialog{border:0;padding:0;color:inherit;background:var(--nen);width:min(100%,560px);max-width:none;max-height:94dvh;margin:auto auto 0;border-radius:22px 22px 0 0;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(31,23,17,.6)}
+dialog[open]{animation:len .35s var(--nhip)}
+@keyframes len{from{transform:translateY(60px);opacity:0}}
+.dau-hop{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 6px;position:sticky;top:0;background:var(--nen);z-index:2}
+.dong{width:46px;height:46px;border-radius:50%;border:1px solid var(--vien);background:none;font-size:22px;line-height:1}
+.than{padding:6px 18px 0;display:grid;gap:18px}
+.xem{height:min(34dvh,300px);border-radius:14px;background:var(--kem);display:block;width:100%;object-fit:contain}
+.sua .xem{height:min(20dvh,190px)}
+.o>span,fieldset legend{display:block;font-weight:600;margin-bottom:8px;padding:0}
+.o input{width:100%;min-height:54px;padding:10px 16px;border:1.5px solid var(--vien);border-radius:14px;background:#fff;font-size:17px}
+fieldset{border:0;padding:0}
+.chon{display:flex;flex-wrap:wrap;gap:8px}
+.chon label{position:relative}
+.chon input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
+.chon span{display:flex;align-items:center;justify-content:center;min-height:48px;padding:6px 18px;border:1.5px solid var(--vien);border-radius:99px;background:#fff;font-weight:500}
+.chon input:checked+span{background:var(--nau);border-color:var(--nau);color:#fff}
+.chon input:focus-visible+span{outline:3px solid var(--nhan);outline-offset:2px}
+.sac span{gap:9px;padding:6px 16px 6px 12px}
+.sac i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(48,37,30,.28);flex:none}
+.sac input:checked+span i{border-color:#fff}
+legend small{font-weight:400;font-size:14px;color:var(--mo)}
+.hai{display:grid;grid-template-columns:1fr 1fr}
+.gat{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:var(--kem);cursor:pointer}
+.gat div{flex:1}.gat b{display:block;font-weight:600}.gat small{font-size:14px;color:var(--mo)}
+.gat input{appearance:none;width:56px;height:32px;border-radius:99px;background:#cdbfac;position:relative;transition:background-color .2s;flex:none;cursor:pointer;margin:0}
+.gat input::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .25s var(--nhip)}
+.gat input:checked{background:var(--nhan)}.gat input:checked::after{transform:translateX(24px)}
+.phu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.phu .nut{min-height:50px;font-size:15.5px}
+.cuoi{position:sticky;bottom:0;background:var(--nen);padding:12px 0 calc(16px + env(safe-area-inset-bottom))}
+.sai{color:#a3271d;font-weight:500}
+.sai:empty{display:none}
+
+.bao{position:fixed;z-index:9;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:12px 22px;border-radius:99px;background:var(--nau);color:#fff;font-weight:500;transition:.3s var(--nhip);white-space:nowrap}
+.bao.hien{opacity:1;transform:translate(-50%,0)}
+.cua{min-height:70vh;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:24px}
+.cua img{width:84px;height:84px;border-radius:50%}
+.cua p{max-width:24em;color:var(--mo)}
+@media(min-width:700px){dialog{margin:auto;border-radius:22px}.luoi{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="khung"><img src="/anh/logo.webp" alt=""><b>Đăng ảnh</b><a href="/" target="_blank" rel="noopener">Xem trang</a></div></header>
+
+<section class="cua" id="cua" hidden>
+  <img src="/anh/logo.webp" alt="">
+  <h1 id="cuaten"></h1>
+  <p id="cuachu"></p>
+  <button class="nut" id="thulai" hidden>Thử lại</button>
+</section>
+
+<main class="khung" id="trong" hidden>
+  <div class="the-loc" id="loc" role="group" aria-label="Chọn nhóm mẫu">
+    <button data-l="nb" aria-pressed="true"></button>
+    <button data-l="hien" aria-pressed="false"></button>
+    <button data-l="an" aria-pressed="false"></button>
+  </div>
+  <p class="goi" id="goi"></p>
+  <div class="luoi" id="luoi"></div>
+  <button class="ra" id="ra">Thoát khỏi máy này</button>
+  <div class="them">
+    <button class="nut chinh" id="them"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Thêm ảnh mới</button>
+    <input type="file" id="tep" accept="image/*" multiple hidden>
+  </div>
+</main>
+
+<dialog id="hop" aria-labelledby="hopten">
+  <form id="don" novalidate>
+    <div class="dau-hop"><h2 id="hopten"></h2><button type="button" class="dong" id="dong" aria-label="Đóng">×</button></div>
+    <div class="than">
+      <img class="xem" id="xem" alt="Ảnh đang chọn">
+      <label class="o"><span>Tên món</span><input name="ten" maxlength="60" autocomplete="off" placeholder="Ví dụ: Áo len cổ tròn" enterkeyhint="done"></label>
+      <fieldset><legend>Đồ của ai</legend><div class="chon hai">
+        <label><input type="radio" name="nhom" value="nu"><span>Đồ nữ</span></label>
+        <label><input type="radio" name="nhom" value="nam"><span>Đồ nam</span></label>
+      </div></fieldset>
+      <fieldset><legend>Loại đồ</legend><div class="chon" id="loai"></div></fieldset>
+      <fieldset><legend>Màu <small>(món có mấy màu thì chọn cả)</small></legend><div class="chon sac" id="sac"></div></fieldset>
+      <label class="gat"><div><b>Cho lên Mẫu nổi bật</b><small>Nằm ngay dưới ảnh đầu trang</small></div><input type="checkbox" name="nb" role="switch"></label>
+      <div class="phu" id="phu">
+        <button type="button" class="nut" id="dau">Đưa lên đầu</button>
+        <button type="button" class="nut" id="an"></button>
+        <button type="button" class="nut do" id="xoa">Xoá hẳn</button>
+      </div>
+      <div class="cuoi"><p class="sai" id="sai" role="alert"></p><button class="nut chinh" id="luu"></button></div>
+    </div>
+  </form>
+</dialog>
+<div class="bao" id="bao" role="status"></div>
+
+<script src="/quan-ly/quan-ly.js"></script>
+</body>
+</html>
