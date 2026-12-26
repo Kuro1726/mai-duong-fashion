@@ -64,10 +64,10 @@ const ve = () => {
 $('loc').onclick = e => { const b = e.target.closest('button'); if (b) { loc = b.dataset.l; ve(); } };
 
 const cua = (ten, chu, thu) => {
-  $('trong').hidden = true; $('cua').hidden = false;
+  $('trong').hidden = true; $('cua').hidden = false; $('vao').hidden = true;
   $('cuaten').textContent = ten; $('cuachu').textContent = chu; $('thulai').hidden = !thu;
 };
-const hetPhien = () => { if (hop.open) hop.close(); cua('Cần link riêng', 'Mở lại link mà bạn được gửi riêng để vào. Mất link thì nhắn người làm trang gửi lại.'); };
+const hetPhien = () => { if (hop.open) hop.close(); cua('Đăng nhập', ''); $('vaosai').textContent = ''; $('vao').hidden = false; };
 const tai = async () => {
   try {
     mau = (await goi('mau')).mau;
@@ -209,17 +209,20 @@ $('ra').onclick = async () => { try { await goi('ra', {}); } catch {} hetPhien()
 $('dong').onclick = () => { if (!ban) hop.close(); };
 hop.addEventListener('cancel', e => { if (ban) e.preventDefault(); });
 
-// Link riêng có mã nằm sau dấu #, đổi lấy phiên vào rồi xoá khỏi thanh địa chỉ
-(async () => {
-  const k = location.hash.slice(1);
-  if (k) {
-    history.replaceState(null, '', location.pathname);
-    try { bao('Chào ' + (await goi('vao', { k })).ten); }
-    catch (e) {
-      if (e.ma !== 401) return cua('Chưa mở được', e.message + ' Rồi mở lại link riêng.');
-      return cua('Link không dùng được', 'Link này sai hoặc đã được thu lại. Nhắn người làm trang gửi link mới.');
-    }
-  }
-  tai();
-})();
+const fv = $('vao');
+$('hienmk').onchange = e => { fv.mk.type = e.target.checked ? 'text' : 'password'; };
+fv.onsubmit = async e => {
+  e.preventDefault();
+  if (ban) return;
+  if (!fv.dn.value.trim() || !fv.mk.value) { $('vaosai').textContent = 'Ghi cả tên và mật khẩu nhé.'; return; }
+  ban = true; $('vaonut').disabled = true; $('vaosai').textContent = '';
+  try {
+    const d = await goi('vao', { dn: fv.dn.value, mk: fv.mk.value });
+    fv.reset(); fv.mk.type = 'password';
+    bao('Chào ' + d.ten);
+    await tai();
+  } catch (x) { $('vaosai').textContent = x.message; }
+  $('vaonut').disabled = false; ban = false;
+};
+tai();
 }

@@ -1,5 +1,5 @@
 // Máy chủ nhỏ cho trang quản lý ảnh.
-// Khách chỉ đọc được /api/mau. Mọi việc khác nằm dưới /api/ql và phải có link riêng.
+// Khách chỉ đọc được /api/mau. Mọi việc khác nằm dưới /api/ql và phải đăng nhập.
 const LOAI = ['khoac', 'len', 'somi', 'polo', 'quan', 'vay'];
 const MAU = ['den', 'trang', 'ghi', 'be', 'nau', 'do', 'ruou', 'hong', 'cam', 'vang', 'reu', 'la', 'duong', 'than', 'tim', 'hoatiet'];
 const NANG_NHAT = 1500000; // byte một ảnh, trang quản lý đã thu nhỏ trước khi gửi
@@ -27,8 +27,50 @@ const docMau = d => {
   return [null, { ten, nhom: d.nhom, loai: loc(LOAI, d.loai), sac: loc(MAU, d.sac), nb: d.nb === true || d.nb === '1' ? 1 : 0 }];
 };
 
+// Mật khẩu do máy tạo, kho chỉ giữ dấu vân có pha muối. Người dùng gõ hoa, thường, có gạch hay không đều được
+const sachDn = t => typeof t === 'string' ? t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/đ/g, 'd').replace(/[^a-z0-9]/g, '').slice(0, 30) : '';
+const sachMk = t => typeof t === 'string' ? t.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 60) : '';
+const bamMk = async (mk, muoi) => {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(mk), 'PBKDF2', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(muoi), iterations: 10000 }, k, 256));
+};
+const hex = d => [...d].map(x => x.toString(16).padStart(2, '0')).join('');
+
+const SAI_NHIEU_NHAT = 8;
+const KHOA = 15 * 60000;      // gõ sai quá nhiều thì mạng đó chờ 15 phút
+const PHIEN = 180 * 86400000; // máy nhớ 180 ngày
+
+const vao = async (q, env) => {
+  const d = await q.json().catch(() => null) || {};
+  const nay = Date.now();
+  // Khoá theo mạng đang gõ, không khoá tài khoản, để kẻ lạ không làm anh chị bị chặn theo
+  const ip = q.headers.get('CF-Connecting-IP') || 'may-thu';
+  const mang = await bam('mang ' + (ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip));
+  await env.SO.prepare('DELETE FROM thu WHERE het < ?').bind(nay).run();
+  const { dem } = await env.SO.prepare('INSERT INTO thu (mang, dem, het) VALUES (?, 1, ?) ON CONFLICT (mang) DO UPDATE SET dem = dem + 1 RETURNING dem')
+    .bind(mang, nay + KHOA).first();
+  if (dem > SAI_NHIEU_NHAT) return loi('Sai nhiều lần quá. Chờ 15 phút rồi thử lại.', 429);
+
+  const dn = sachDn(d.dn), mk = sachMk(d.mk);
+  const tk = dn && mk ? await env.SO.prepare('SELECT dn, ten, muoi, bam FROM tai_khoan WHERE dn = ?').bind(dn).first() : null;
+  // Sai tên hay sai mật khẩu đều tính như nhau và báo như nhau, để không dò được tên
+  const ra = hex(await bamMk(mk || 'x', tk ? tk.muoi : 'khong-co'));
+  const mau = tk ? tk.bam : '0'.repeat(64);
+  let lech = 0;
+  for (let i = 0; i < 64; i++) lech |= ra.charCodeAt(i) ^ mau.charCodeAt(i);
+  if (!tk || lech) return loi('Sai tên hoặc mật khẩu.', 401);
+
+  const k = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+  await env.SO.batch([
+    env.SO.prepare('DELETE FROM phien WHERE het < ?').bind(nay),
+    env.SO.prepare('INSERT INTO phien (ma, dn, het) VALUES (?, ?, ?)').bind(await bam(k), tk.dn, nay + PHIEN),
+    env.SO.prepare('DELETE FROM thu WHERE mang = ?').bind(mang)
+  ]);
+  return tra({ ten: tk.ten }, 200, { 'Set-Cookie': datBanh(k, PHIEN / 1000) });
+};
+
 const nguoiVao = async (k, env) => /^[A-Za-z0-9_-]{43}$/.test(k || '')
-  ? env.SO.prepare('SELECT ten FROM nguoi WHERE ma = ?').bind(await bam(k)).first()
+  ? env.SO.prepare('SELECT t.ten FROM phien p JOIN tai_khoan t ON t.dn = p.dn WHERE p.ma = ? AND p.het > ?').bind(await bam(k), Date.now()).first()
   : null;
 const docBanh = q => (q.headers.get('Cookie') || '').split(/;\s*/).find(x => x.startsWith(BANH + '='))?.slice(BANH.length + 1);
 const datBanh = (k, giay) => `${BANH}=${k}; Path=/; Max-Age=${giay}; HttpOnly; Secure; SameSite=Strict`;
@@ -98,15 +140,15 @@ export async function onRequest({ request: q, env }) {
     // Chặn trang lạ mượn điện thoại của anh chị để gửi lệnh
     if (q.method !== 'GET' && q.headers.get('Origin') !== u.origin) return loi('Không được phép.', 403);
 
-    if (duong === 'ql/vao' && q.method === 'POST') {
-      const { k } = await q.json().catch(() => ({}));
-      const ai = await nguoiVao(typeof k === 'string' ? k : '', env);
-      return ai ? tra({ ten: ai.ten }, 200, { 'Set-Cookie': datBanh(k, 31536000) }) : loi('Link này không dùng được.', 401);
+    if (duong === 'ql/vao' && q.method === 'POST') return await vao(q, env);
+    if (duong === 'ql/ra' && q.method === 'POST') {
+      const k = docBanh(q);
+      if (k) await env.SO.prepare('DELETE FROM phien WHERE ma = ?').bind(await bam(k)).run();
+      return tra({ ok: 1 }, 200, { 'Set-Cookie': datBanh('', 0) });
     }
-    if (duong === 'ql/ra' && q.method === 'POST') return tra({ ok: 1 }, 200, { 'Set-Cookie': datBanh('', 0) });
 
     const ai = await nguoiVao(docBanh(q), env);
-    if (!ai) return loi('Mở lại link riêng để vào.', 401);
+    if (!ai) return loi('Đăng nhập lại nhé.', 401);
     const lam = viec[`${q.method} ${duong.slice(3)}`];
     return lam ? await lam(q, env, ai) : loi('Không có trang này.', 404);
   } catch (e) {

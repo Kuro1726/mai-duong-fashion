@@ -1,6 +1,6 @@
-// Thử quậy phần đăng ảnh. Chạy: npx wrangler pages dev --port 8788, rồi: node test/quan-ly.mjs <mã sau dấu # của link thử>
+// Thử quậy phần đăng ảnh. Tạo tài khoản thử, rồi: node test/quan-ly.mjs <tên> <mật khẩu> [địa chỉ trang]
 import { readFileSync } from 'node:fs';
-const G = process.argv[3] || 'http://localhost:8788', k = process.argv[2];
+const [, , dn, mk, G = 'http://localhost:8788'] = process.argv;
 let hong = 0;
 const la = (ten, dung) => { if (!dung) hong++; console.log(dung ? 'ok  ' : 'HỎNG', ten); };
 const goi = (d, { m = 'POST', than, banh, goc = G } = {}) => fetch(G + d, {
@@ -14,9 +14,10 @@ const congKhai = async () => (await (await goi('/api/mau', { m: 'GET' })).json()
 
 // Người lạ
 for (const [d, m] of [['ql/mau', 'GET'], ['ql/them', 'POST'], ['ql/sua', 'POST'], ['ql/xoa', 'POST']]) la(`người lạ ${d} bị chặn`, (await goi('/api/' + d, { m, than: m === 'GET' ? undefined : { id: 'nu-1' } })).status === 401);
-la('mã bịa bị chặn', (await goi('/api/ql/vao', { than: { k: 'A'.repeat(43) } })).status === 401);
-la('mã kiểu lạ bị chặn', (await goi('/api/ql/vao', { than: { k: { a: 1 } } })).status === 401);
-la("mã chèn SQL bị chặn", (await goi('/api/ql/vao', { than: { k: "' OR 1=1 --" } })).status === 401);
+for (const [ten, d] of [['sai mật khẩu', { dn, mk: 'aaaa-bbbb-cccc' }], ['mật khẩu kiểu lạ', { dn, mk: { a: 1 } }], ['chèn SQL vào tên', { dn: "' OR 1=1 --", mk }], ['bỏ trống', {}]]) {
+  const r = await goi('/api/ql/vao', { than: d });
+  la(`${ten} bị chặn`, r.status === 401 && !r.headers.get('set-cookie') && (await r.json()).loi === 'Sai tên hoặc mật khẩu.');
+}
 la('phiên bịa bị chặn', (await goi('/api/ql/mau', { m: 'GET', banh: '__Host-ql=' + 'B'.repeat(43) })).status === 401);
 
 for (const d of ['/wrangler.jsonc', '/kho/tao-so.sql', '/functions/api/[[duong]].js', '/cong-cu/tao-link.mjs', '/GHI-CHU.md', '/.git/config', '/.wrangler/lenh.sql']) {
@@ -26,10 +27,10 @@ for (const d of ['/wrangler.jsonc', '/kho/tao-so.sql', '/functions/api/[[duong]]
 const trang = await goi('/quan-ly/', { m: 'GET' });
 la('trang quản lý cấm mã lạ, cấm nhúng', /script-src 'self'/.test(trang.headers.get('content-security-policy')) && trang.headers.get('x-frame-options') === 'DENY' && /noindex/.test(trang.headers.get('x-robots-tag')));
 
-// Vào bằng link
-const v = await goi('/api/ql/vao', { than: { k } });
+// Đăng nhập
+const v = await goi('/api/ql/vao', { than: { dn: dn.toUpperCase() + ' ', mk: mk.toUpperCase() } });
 const c = v.headers.get('set-cookie') || '';
-la('link đúng thì vào được', v.status === 200);
+la('đúng mật khẩu thì vào được', v.status === 200);
 la('phiên khoá kỹ', /HttpOnly/.test(c) && /Secure/.test(c) && /SameSite=Strict/.test(c));
 const banh = c.split(';')[0];
 la('trang lạ mượn phiên bị chặn', (await goi('/api/ql/xoa', { banh, than: { id: 'nu-1' }, goc: 'https://la.example' })).status === 403);
@@ -62,5 +63,12 @@ la('ẩn rồi khách không thấy', !(await congKhai()).some(m => m.anh.includ
 la('xoá được', (await goi('/api/ql/xoa', { banh, than: { id } })).status === 200);
 la('sửa mẫu đã xoá báo 404', (await goi('/api/ql/sua', { banh, than: { id, ten: 'a', nhom: 'nam' } })).status === 404);
 la('không lộ gì thừa', Object.keys((await congKhai())[0]).sort().join() === 'anh,loai,nb,nhom,sac,ten');
+// Thoát, rồi gõ sai dồn dập
+await goi('/api/ql/ra', { banh, than: {} });
+la('thoát rồi phiên cũ hết dùng', (await goi('/api/ql/mau', { m: 'GET', banh })).status === 401);
+const ma = [];
+for (let n = 0; n < 9; n++) ma.push((await goi('/api/ql/vao', { than: { dn, mk: 'sai' + n } })).status);
+la('gõ sai 8 lần thì bị khoá', ma.slice(0, 8).every(x => x === 401) && ma[8] === 429);
+la('đang khoá thì mật khẩu đúng cũng phải chờ', (await goi('/api/ql/vao', { than: { dn, mk } })).status === 429);
 console.log(hong ? `${hong} bài HỎNG` : 'Tất cả đều đúng');
 process.exit(hong ? 1 : 0);

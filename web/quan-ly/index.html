@@ -91,6 +91,12 @@ legend small{font-weight:400;font-size:14px;color:var(--mo)}
 .cua{min-height:70vh;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:24px}
 .cua img{width:84px;height:84px;border-radius:50%}
 .cua p{max-width:24em;color:var(--mo)}
+.cua p:empty{display:none}
+#vao{width:min(88vw,360px);display:grid;gap:16px;text-align:left;margin-top:8px}
+#vao .sai{color:#a3271d}
+#vao .nhac{font-size:14px;text-align:center}
+.hienmk{display:flex;align-items:center;gap:10px;min-height:44px;margin:-8px 0;font-size:15px;cursor:pointer}
+.hienmk input{width:22px;height:22px;accent-color:var(--nau)}
 @media(min-width:700px){dialog{margin:auto;border-radius:22px}.luoi{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
 @media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -103,6 +109,14 @@ legend small{font-weight:400;font-size:14px;color:var(--mo)}
   <h1 id="cuaten"></h1>
   <p id="cuachu"></p>
   <button class="nut" id="thulai" hidden>Thử lại</button>
+  <form id="vao" hidden novalidate>
+    <label class="o"><span>Tên đăng nhập</span><input name="dn" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40"></label>
+    <label class="o"><span>Mật khẩu</span><input name="mk" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="80"></label>
+    <label class="hienmk"><input type="checkbox" id="hienmk">Hiện mật khẩu</label>
+    <p class="sai" id="vaosai" role="alert"></p>
+    <button class="nut chinh" id="vaonut">Đăng nhập</button>
+    <p class="nhac">Quên mật khẩu thì nhắn người làm trang tạo mật khẩu mới.</p>
+  </form>
 </section>
 
 <main class="khung" id="trong" hidden>

@@ -20,9 +20,9 @@ Một file HTML, không dùng thư viện. Chạy thử: `node chay.mjs`, mở h
 
 ## Đăng ảnh (/quan-ly)
 
-Anh chị tự thêm, sửa, ẩn mẫu bằng link riêng, không có mật khẩu. Trang chính lấy danh sách ở `/api/mau`; không lấy được thì dùng danh sách dự phòng trong `web/index.html`.
+Anh chị tự thêm, sửa, ẩn mẫu sau khi đăng nhập, mỗi người một mật khẩu do máy tạo. Trang chính lấy danh sách ở `/api/mau`; không lấy được thì dùng danh sách dự phòng trong `web/index.html`.
 
 - `functions/`: máy chủ. `kho/tao-so.sql`: tạo sổ mẫu và chép các mẫu có sẵn. Danh sách ở Cloudflare D1, ảnh ở Workers KV.
 - Chạy thử: `npx wrangler d1 execute SO --local --file kho/tao-so.sql -y`, rồi `npx wrangler pages dev --port 8788`.
-- Tạo link: `node cong-cu/tao-link.mjs "Tên"` (chạy thử), thêm `--that` cho trang thật, thêm `--bo` để thu lại link.
-- Bài thử: `node test/quan-ly.mjs <mã sau dấu # của link thử>`.
+- Tạo mật khẩu, hoặc tạo lại khi quên: `node cong-cu/tao-mat-khau.mjs "Tên"` (chạy thử), thêm `--that` cho trang thật, thêm `--bo` để xoá tài khoản.
+- Bài thử: `node test/quan-ly.mjs <tên> <mật khẩu>`. Chạy xong máy đang thử bị khoá đăng nhập 15 phút, vì có bài gõ sai dồn dập.
