@@ -1,4 +1,4 @@
-// Trả ảnh anh chị đã đăng. Mỗi ảnh một mã riêng, không bao giờ đổi, nên máy khách được giữ lại lâu
+// Trả ảnh cửa hàng đã đăng. Mỗi ảnh một mã riêng, không bao giờ đổi, nên máy khách được giữ lại lâu
 export async function onRequestGet({ params, env }) {
   if (!/^[0-9a-f]{24}$/.test(params.id)) return new Response('Không có ảnh này', { status: 404 });
   const { value, metadata } = await env.ANH.getWithMetadata(params.id, { type: 'stream', cacheTtl: 86400 });

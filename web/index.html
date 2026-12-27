@@ -1455,7 +1455,7 @@ const $ = i => document.getElementById(i);
 const nhe = matchMedia('(prefers-reduced-motion:reduce)').matches;
 if (!nhe) document.documentElement.classList.add('co-hd');
 
-// Ảnh có sẵn ghi tên file trong thư mục anh, ảnh anh chị đăng ghi cả đường dẫn
+// Ảnh có sẵn ghi tên file trong thư mục anh, ảnh cửa hàng đăng ghi cả đường dẫn
 const nguon = f => f.includes('/') ? f : `anh/${f}.webp`;
 
 // Danh sách thật nằm ở trang quản lý (/quan-ly). Hai danh sách dưới đây chỉ là bản dự phòng khi không lấy được.
@@ -2043,7 +2043,7 @@ if (!nhe) setInterval(() => {
   chonNb(hien[(hien.findIndex(b => b.classList.contains('mo-rong')) + 1) % hien.length]);
 }, 2800);
 
-// Lấy mẫu anh chị đã đăng. Không lấy được thì trang vẫn chạy với danh sách dự phòng
+// Lấy mẫu cửa hàng đã đăng. Không lấy được thì trang vẫn chạy với danh sách dự phòng
 const nhanMau = ds2 => {
   const moi = ds2.map(m => [m.anh.replace(/^anh\/([\w-]+)\.webp$/, '$1'), m.ten.replace(/[<>"&]/g, ''), m.nhom, m.loai, m.nb, m.sac]);
   if (!moi.length) return;

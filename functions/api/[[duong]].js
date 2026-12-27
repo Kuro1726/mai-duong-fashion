@@ -43,7 +43,7 @@ const PHIEN = 180 * 86400000; // máy nhớ 180 ngày
 const vao = async (q, env) => {
   const d = await q.json().catch(() => null) || {};
   const nay = Date.now();
-  // Khoá theo mạng đang gõ, không khoá tài khoản, để kẻ lạ không làm anh chị bị chặn theo
+  // Khoá theo mạng đang gõ, không khoá tài khoản, để kẻ lạ không làm chủ tài khoản bị chặn theo
   const ip = q.headers.get('CF-Connecting-IP') || 'may-thu';
   const mang = await bam('mang ' + (ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip));
   await env.SO.prepare('DELETE FROM thu WHERE het < ?').bind(nay).run();
@@ -158,7 +158,7 @@ export async function onRequest({ request: q, env }) {
       return tra({ mau: results }, 200, { 'Cache-Control': 'no-cache' });
     }
     if (!duong.startsWith('ql/')) return loi('Không có trang này.', 404);
-    // Chặn trang lạ mượn điện thoại của anh chị để gửi lệnh
+    // Chặn trang lạ mượn phiên đăng nhập để gửi lệnh
     if (q.method !== 'GET' && q.headers.get('Origin') !== u.origin) return loi('Không được phép.', 403);
 
     if (duong === 'ql/vao' && q.method === 'POST') return await vao(q, env);
